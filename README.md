@@ -53,7 +53,7 @@ Raw CSV (50,000 rows, unchanged)
 
 | Folder | Contents |
 |---|---|
-| `raw/` | Raw source file `Local_Council_Spending_50000_rows.csv` – never modified |
+| `raw/` | Raw source file `Local_Council_Spending_50000_rows.csv` – never modified. Byte-identical to the file Fortray supplied on 31 Oct 2026; SHA-256 `89c5186319137fcc7ef29b2ff1ec630bae00384118d9aaeefeecaa1779b1765f` (ISO dates, LF line endings) |
 | `python/` | `01_clean_council_spend.py` – repeatable cleaning pipeline · `02_load_to_postgres.py` – loads staging and runs the SQL · `requirements.txt` |
 | `processed/` | `clean_council_spend.csv` (accepted rows + engineered columns), `quality_summary.csv`, `mappings_applied.csv`, `run_manifest.json` |
 | `rejected/` | `rejected_council_spend.csv`, `review_council_spend.csv` – each row has `reason_code` and `source_row` |
@@ -111,8 +111,8 @@ Raw CSV (50,000 rows, unchanged)
 ## Headline findings (plain English)
 
 1. **Every council spent less than budget in total.** Recorded spend was £494.7M against a £518.6M budget – **£23.9M (4.6%) under**. But 42% of rows are over their own budget, and no single department/category gap is clearly bigger than chance (see the readout).
-2. **Almost three-quarters of recorded spend is not yet paid.** Pending Spend (Approved + Pending + Under Review) is **£365.1M (73.8%)**; Under Review alone is £124.7M (25.2%). Only £129.5M (26.2%) is Paid.
-3. **A few large rows drive the totals.** 1,153 rows of £100k+ (2.3% of recorded rows) hold **64%** of recorded spend (median row £2.8k), and they explain most of the quarter-to-quarter swings.
+2. **Almost three-quarters of recorded spend is not yet paid.** Pending Spend (Approved + Pending + Under Review) is **£365.1M (73.8%)**; Under Review alone is £124.7M (25.2%). Only £129.5M (26.2%) is Paid. As of 30 Sep 2026, **£229.1M (62.8%) of the unpaid £365.1M is more than 12 months old**, and the paid share is about 26% in every year (2024 26.4%, 2025 26.7%, 2026 25.2%), so payment status does not depend on age.
+3. **A few large rows drive the totals.** 1,153 rows of £100k+ (**2.9%** of the 39,834 recorded rows) hold **64%** of recorded spend (median row £2.8k), and they explain most of the quarter-to-quarter swings.
 4. **Direct awards are significant and uneven.** Direct Award ranges from **17.5% (Eastford) to 23.0% (Greenvale)** of each council's recorded spend. Each council's largest supplier takes only **10.3–11.5%**.
 5. **Data gaps are small but real.** 0.9% of rows were rejected or held for review; **all 250 negative amounts are exactly −£250**, which looks like a placeholder, not refunds; 1.1–1.6% of rows per council have no supplier.
 
@@ -120,7 +120,9 @@ Full detail, recommendations, limitations and follow-up questions: [`documentati
 
 ## Dashboard
 
-Screenshots show **FY 2025/26** selected in the Financial Year slicer (the headline findings above use all years, so some percentages differ – e.g. Greenvale's Direct Award share is 27% in FY 2025/26 and 23% across all years).
+Screenshots show **All years** (no Financial Year filter), so the cards match the headline findings above: Recorded Spend £494.7M.
+
+**Power BI data source:** the `.pbix` loads a file export of the cleaned data (accepted rows plus rejected/review rows with a `Row_Status` column) rather than connecting live to PostgreSQL, so it opens on any machine without a database. Its totals reconcile to the SQL tables and views (see the reconciliation table). All DAX measures are listed in [`powerbi/dax_measures.md`](powerbi/dax_measures.md).
 
 ![Overview](powerbi/Page_1_Overview.png)
 ![Budget Variance](powerbi/Page_2_Budget_Variance.png)
@@ -176,5 +178,5 @@ Built and tested on PostgreSQL. To run on SQL Server:
 ## Known limitations & next improvements
 
 - Variance "materiality" (£200k, 30 rows) is a setting chosen from a shuffle test, not a council policy; finance should set its own thresholds.
-- The dataset has no status-change dates, so the age of Pending Spend cannot be measured yet.
+- Payment ageing is measured from `transaction_date` (62.8% of unpaid spend is over 12 months old at 30 Sep 2026). The data has no status-change dates, so we cannot see how long each item has sat in its current status, and in synthetic data the flat ~26% paid share may simply reflect how the data was generated.
 - Budget is held per transaction rather than as an annual budget, so underspend may reflect how budgets were allocated.

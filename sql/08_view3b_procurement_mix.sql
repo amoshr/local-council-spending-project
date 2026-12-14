@@ -1,5 +1,5 @@
 -- View 3b: Recorded Spend by procurement method per council (every method, including the Direct Award share)
--- View 3 is split into three files (supplier share, procurement mix, funding mix) as the reviewer asked,
+-- View 3 is split into three files (supplier share, procurement mix, funding mix),
 -- so each row's share is correct for its grain.
 -- Technique: grouped aggregation against a council-level total in a derived table, NULLIF safe division.
 -- Concentration is a review signal only - it needs contract and service context.

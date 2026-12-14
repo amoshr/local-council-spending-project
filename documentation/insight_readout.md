@@ -21,34 +21,28 @@
 **Limitations:** Budget is held per transaction, not as an annual departmental budget, so underspend may reflect how budgets were allocated rather than real savings. Underspend is not automatically good – it can mean services or grants were not delivered.
 **Follow-up questions:** Were Greenvale's housing grants delayed or cancelled? Are budgets re-profiled during the year?
 
-## 2. Almost three-quarters of recorded spend is not yet paid
+## 2. Almost three-quarters of recorded spend is not yet paid – and most of it is over a year old
 
 - **Pending Spend £365.1M (73.8% of recorded spend)** is Approved, Pending or Under Review – recorded but not yet paid.
 - Within that: **Under Review £124.7M (25.2%)**, **Approved £120.4M (24.3%)** and **Pending £120.0M (24.3%)**. Approved spend is agreed but is still **not cash paid**.
 - Only **£129.5M (26.2%)** of recorded spend is Paid.
+- **Ageing (as of 30 Sep 2026, from `transaction_date`):** **£229.1M (62.8%)** of the £365.1M not yet paid is **more than 12 months old**; £67.7M (18.5%) is 6–12 months old, £37.4M (10.3%) 3–6 months and £30.9M (8.5%) under 3 months.
+- The paid share is about **26% in every year** (2024 26.4%, 2025 26.7%, 2026 25.2%), so older transactions are no more likely to be paid than recent ones.
+- Separately, **9,736 transactions (19.6% of accepted rows)** worth **£122.4M** are **Cancelled**. They are excluded from Recorded Spend but kept in the data and reported separately; a cancellation rate near 1 in 5 would normally prompt a process review.
 
-**Recommendation:** Track the ageing of Pending Spend (days since transaction date), starting with Under Review, and set a target time to decision.
-**Limitations:** The dataset has no status-change dates, so we cannot tell how long items have been waiting, or whether "Under Review" means a query or routine checking.
-**Follow-up questions:** What is the expected time from transaction to payment? Do any departments hold a much larger share of items under review?
+**Recommendation:** Review unpaid items over 12 months old first, starting with Under Review, and set a target time to decision. Confirm cancellation reasons with each council.
+**Limitations:** Ageing is measured from the transaction date; the data has no status-change dates, so we cannot see how long an item has sat in its current status, or whether "Under Review" means a query or routine checking. The flat ~26% paid share across years, and the even ~20% split across statuses, may simply reflect how the synthetic data was generated. No cancellation reason field exists.
+**Follow-up questions:** What is the expected time from transaction to payment? Do any departments hold a much larger share of old unpaid items? Are cancellations duplicates, raised in error, or genuine changes of plan?
 
-## 2b. A small number of very large rows drive the totals and the quarterly swings
+## 3. A small number of very large rows drive the totals and the quarterly swings
 
-- **1,153 recorded rows of £100k or more (2.3% of recorded rows) hold 64.2% of recorded spend.** The median row is only **£2.8k**.
+- **1,153 recorded rows of £100k or more (**2.9%** of the 39,834 recorded rows) hold 64.2% of recorded spend.** The median row is only **£2.8k**.
 - Quarterly movements follow how many of these large rows land in a quarter: **Jan–Mar 2026 had 85** and spend was **£38.8M**; **Apr–Jun 2026 had 117** and spend was **£49.9M**.
 - These rows carry `high_value_flag = 1` (Python, SQL and View 2), so the dashboard can show spend with and without them.
 
 **Recommendation:** Review high-value rows as their own list each month; do not read a quarterly rise or fall as a trend until the high-value count is checked.
 **Limitations:** A large row is not suspicious in itself (e.g. capital works). The £100k threshold is a setting, not a policy limit.
 **Follow-up questions:** Which departments raise most £100k+ rows? Are any of them split or duplicated payments?
-
-## 3. Cancelled transactions are unusually high
-
-- **9,736 transactions (19.6% of accepted rows)** worth **£122.4M** are Cancelled.
-- They are excluded from Recorded Spend but kept in the data and reported separately.
-
-**Recommendation:** Confirm the cancellation reasons with each council; a cancellation rate near 1 in 5 would normally prompt a process review.
-**Limitations:** No cancellation reason field exists, and in synthetic data statuses are spread almost evenly (each ~20%), which may not reflect real behaviour.
-**Follow-up questions:** Are cancellations duplicates, raised in error, or genuine changes of plan?
 
 ## 4. Direct awards vary between councils; supplier concentration is low
 
@@ -63,8 +57,7 @@
 
 - **180 rows (0.36%)** rejected for invalid dates; **250 rows (0.5%)** held for review as negative spend.
 - **All 250 negative amounts are exactly −£250.00**, spread across every status (Cancelled 58, Under Review 55, Approved 49, Paid 44, Pending 44). Random refunds would vary in size, so this looks like a **systematic placeholder or standard adjustment**, not genuine refunds.
-- **646 accepted rows (1.3%)** have no supplier recorded, worth **0.8% – 2.2%** of each council's recorded spend (highest in Eastford).
-- **646 accepted rows** without a supplier = **1.1%–1.6% missing-supplier rate** by council (highest Westhaven 1.6%).
+- **646 accepted rows (1.3%)** have no supplier recorded: a **1.1%–1.6% missing-supplier rate** by council (highest Westhaven 1.6%), worth **0.8%–2.2%** of each council's recorded spend (highest Eastford).
 - **300 status labels** (`"paid "`) were inconsistent; every text column is now standardised the same way (trim, single spaces, title case for status) and each change is logged in `processed/mappings_applied.csv`.
 - After cleaning, all 12 SQL validation checks passed (expected values are read from Python's `quality_summary.csv`, not typed in) and every layer reconciles: 49,570 rows and £494,674,327.33 in Python, staging, final table and all views.
 
