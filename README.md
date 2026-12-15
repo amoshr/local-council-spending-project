@@ -58,7 +58,7 @@ Raw CSV (50,000 rows, unchanged)
 | `processed/` | `clean_council_spend.csv` (accepted rows + engineered columns), `quality_summary.csv`, `mappings_applied.csv`, `run_manifest.json` |
 | `rejected/` | `rejected_council_spend.csv`, `review_council_spend.csv` – each row has `reason_code` and `source_row` |
 | `sql/` | `02`–`03` tables · `04` validate-and-promote procedure · `04b` run it · `05`–`10` views (View 1, 2, 3a–3c, 4) · `11` evidence queries |
-| `powerbi/` | `Council_Spending_Dashboard.pbix`, theme JSON, page screenshots |
+| `powerbi/` | `Council_Spending_Dashboard.pbix`, `Council_Spending_Dashboard.pdf`, `dax_measures.md` (every DAX measure), theme JSON, page screenshots |
 | `documentation/` | BRD, data dictionary & metric definitions, insight readout, `evidence/` run outputs (Python rerun hashes, SQL reruns, a deliberate failure test) |
 
 ## Phase 1 – Python (data engineering & cleaning)
@@ -123,6 +123,11 @@ Full detail, recommendations, limitations and follow-up questions: [`documentati
 Screenshots show **All years** (no Financial Year filter), so the cards match the headline findings above: Recorded Spend £494.7M.
 
 **Power BI data source:** the `.pbix` loads a file export of the cleaned data (accepted rows plus rejected/review rows with a `Row_Status` column) rather than connecting live to PostgreSQL, so it opens on any machine without a database. Its totals reconcile to the SQL tables and views (see the reconciliation table). All DAX measures are listed in [`powerbi/dax_measures.md`](powerbi/dax_measures.md).
+
+**Reading notes:**
+- The monthly trend on the Overview page deliberately ignores the **Financial Year** slicer, so the full Jan 2024 – Sep 2026 trend stays visible; every other slicer filters it.
+- Titles that quote a figure (e.g. "2.9% of rows hold 64% of spend", "within normal variation") describe **all years**.
+- Hover over any KPI card to see the inclusion rule (Recorded and Pending definitions).
 
 ![Overview](powerbi/Page_1_Overview.png)
 ![Budget Variance](powerbi/Page_2_Budget_Variance.png)
