@@ -31,7 +31,7 @@ A three-layer pipeline. **Python** cleans the raw file and keeps every bad row i
 | **Recorded Spend** | £494,674,327.33, identical in Python, SQL staging, final table and views |
 | **SQL** | Staging + final tables, 12 validation checks that read Python's real counts, load audit, 4 reporting views (View 3 split into 3 files) |
 | **Dashboard** | 4 pages: Overview, Budget Variance, Suppliers, Data Quality |
-| **Documents** | BRD, data dictionary, insight readout, evidence screenshots |
+| **Documents** | BRD, data dictionary, insight readout, evidence files (rerun hashes, SQL checks, failure test, FY 2025/26 screenshot) |
 
 ## Pipeline at a glance
 
