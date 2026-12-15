@@ -106,7 +106,7 @@ Raw CSV (50,000 rows, unchanged)
 | SQL staging | 49,570 | £494,674,327.33 |
 | SQL final (`fact_spend`) | 49,570 | £494,674,327.33 |
 | SQL views (variance, monthly, supplier, procurement, funding) | – | £494,674,327.33 each |
-| Power BI – FY 2025/26 card vs SQL FY 2025/26 | – | £175.3M = £175,304,037.51 |
+| Power BI – FY 2025/26 card vs SQL FY 2025/26 | 14,522 | £175.3M = £175,304,037.51 ([screenshot](documentation/evidence/powerbi_fy2025_26_overview.png)) |
 
 ## Headline findings (plain English)
 

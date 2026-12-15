@@ -74,7 +74,7 @@
 | 49,570 accepted + 180 rejected + 250 review = 50,000 source rows | ✅ True |
 | Python accepted rows = SQL staging = SQL final | ✅ 49,570 each (`staged_rows_match_python`) |
 | Recorded Spend: Python = staging = final = all views | ✅ £494,674,327.33 |
-| Power BI FY 2025/26 Recorded Spend vs SQL | ✅ £175.3M vs £175,304,037.51 |
+| Power BI FY 2025/26 Recorded Spend vs SQL | ✅ £175.3M vs £175,304,037.51 (14,522 recorded rows; `evidence/powerbi_fy2025_26_overview.png`) |
 | SQL validation checks (`council.validation_log`) | ✅ 12 of 12 passed; a test with 5 rows removed FAILED and blocked promotion |
 | Rerun | ✅ Python outputs byte-identical (SHA-256); SQL reruns give identical SUCCESS rows |
 
