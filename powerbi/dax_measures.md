@@ -1,8 +1,10 @@
 # DAX measures – Council Spending Dashboard
 
-All measures live in the `Council_Spending_final` table (except `Funnel Rows`, in `Cleaning Stages`). Exported from `Council_Spending_Dashboard.pbix`.
+Exported from the final `Council_Spending_Dashboard.pbix` (16 Dec 2026). 69 measures. All live in the `Council_Spending_final` table except `Funnel Rows`, which is in `Cleaning Stages`.
 
 **Rules used by every measure:** Recorded Spend = Paid + Approved + Pending + Under Review (Cancelled excluded). Pending Spend = Approved + Pending + Under Review (recorded but not yet paid).
+
+**Two row counts – not duplicates:** `Transactions` counts all accepted rows including Cancelled (49,570); `Transaction Count` excludes Cancelled (39,834). `Cancelled Value` is a one-line alias of `Cancelled Spend`.
 
 ## Core spend measures
 
@@ -53,9 +55,11 @@ CALCULATE ( SUM ( Council_Spending_final[actual_spend_gbp] ), Council_Spending_f
 
 ### Cancelled Value
 
+*Alias of `Cancelled Spend`, kept only because the Data Quality card was built on this name. Same value; no separate logic.*
+
 ```dax
 Cancelled Value =
-CALCULATE ( SUM ( Council_Spending_final[actual_spend_gbp] ), Council_Spending_final[payment_status] = "Cancelled" )
+[Cancelled Spend]
 ```
 
 ### High Value Spend
@@ -81,6 +85,8 @@ Variance £ =
 
 ### Transaction Count
 
+*Counts **recorded rows only – Cancelled excluded** (39,834). This is the "Transaction Count" card on the Overview page.*
+
 ```dax
 Transaction Count =
 CALCULATE (
@@ -90,6 +96,8 @@ CALCULATE (
 ```
 
 ### Transactions
+
+*Counts **all accepted rows, including Cancelled** (49,570). Same count as the footer "n = 49,570 accepted rows".*
 
 ```dax
 Transactions =
@@ -268,7 +276,7 @@ Not Accepted % =
 
 ```dax
 Funnel Rows =
-SWITCH ( SELECTEDVALUE ( 'Cleaning Stages'[Stage] ), "Source rows - 100%", [Source Rows], "Valid date", [Source Rows] - [Rejected Rows], "Valid amount", [Accepted Rows], "Supplier recorded", [Accepted Rows] - [Missing Supplier Rows] )
+SWITCH ( SELECTEDVALUE ( 'Cleaning Stages'[Stage] ), "Source rows - 100%", [Source Rows], "Valid date", [Source Rows] - [Rejected Rows], "Not held for review", [Accepted Rows], "Supplier recorded", [Accepted Rows] - [Missing Supplier Rows] )
 ```
 
 ## Dynamic titles, labels and colours
@@ -293,7 +301,8 @@ RETURN IF ( [Variance %] = MinVar, "#3E2398", "#6C3FD1" )
 
 ```dax
 Council Subtitle =
-"Variance % by council · " & SELECTEDVALUE ( Council_Spending_final[Financial Year], "All years" )
+VAR yrs = VALUES ( Council_Spending_final[Financial Year] )
+RETURN "Variance % by council · " & IF ( COUNTROWS ( yrs ) = COUNTROWS ( ALL ( Council_Spending_final[Financial Year] ) ), "All years", CONCATENATEX ( yrs, Council_Spending_final[Financial Year], ", ", Council_Spending_final[Financial Year], ASC ) )
 ```
 
 ### Treemap Label Colour
@@ -321,15 +330,16 @@ FORMAT (
 
 ```dax
 Matrix Title =
-VAR t = TOPN ( 1, SUMMARIZE ( ALLSELECTED ( Council_Spending_final ), Council_Spending_final[Council Short], Council_Spending_final[department] ), CALCULATE ( [Variance %] ), ASC )
-RETURN MAXX ( t, Council_Spending_final[Council Short] & " " & Council_Spending_final[department] & " has the biggest gap at " & FORMAT ( CALCULATE ( [Variance %] ), "0.0%" ) )
+VAR t = TOPN ( 1, SUMMARIZE ( ALLSELECTED ( Council_Spending_final ), Council_Spending_final[Council Short], Council_Spending_final[department] ), CALCULATE ( [Variance £] ), ASC )
+RETURN "Largest £ underspend: " & MAXX ( t, Council_Spending_final[Council Short] & " " & Council_Spending_final[department] & " " & FORMAT ( CALCULATE ( [Variance £] ) / 1000000, "£#,0.00" ) & "M (" & FORMAT ( CALCULATE ( [Transaction Count] ), "#,0" ) & " rows)" ) & " – within normal variation"
 ```
 
 ### Matrix Subtitle
 
 ```dax
 Matrix Subtitle =
-"Variance % by council and department · " & SELECTEDVALUE ( Council_Spending_final[Financial Year], "All years" )
+VAR yrs = VALUES ( Council_Spending_final[Financial Year] )
+RETURN "Variance % by council and department · " & IF ( COUNTROWS ( yrs ) = COUNTROWS ( ALL ( Council_Spending_final[Financial Year] ) ), "All years", CONCATENATEX ( yrs, Council_Spending_final[Financial Year], ", ", Council_Spending_final[Financial Year], ASC ) )
 ```
 
 ### Biggest gap
@@ -394,7 +404,8 @@ VAR TopDept = TOPN ( 1, ALLSELECTED ( Council_Spending_final[department] ), [Var
 
 ```dax
 Dept Subtitle =
-"Variance % by department · " & SELECTEDVALUE ( Council_Spending_final[Financial Year], "All years" )
+VAR yrs = VALUES ( Council_Spending_final[Financial Year] )
+RETURN "Variance % by department · " & IF ( COUNTROWS ( yrs ) = COUNTROWS ( ALL ( Council_Spending_final[Financial Year] ) ), "All years", CONCATENATEX ( yrs, Council_Spending_final[Financial Year], ", ", Council_Spending_final[Financial Year], ASC ) )
 ```
 
 ### Supplier Bar Colour
@@ -514,6 +525,5 @@ FORMAT ( DIVIDE ( SUM ( Council_Spending_final[missing_supplier_flag] ), COUNTRO
 
 ```dax
 Footer Text =
-"Refreshed " & FORMAT ( TODAY (), "dd mmm yyyy" ) & " | n = " & FORMAT ( COUNTROWS ( Council_Spending_final ), "#,0" )
-    & " rows | Recorded = Paid + Approved + Pending + Under Review; Cancelled excluded | Pending = not yet paid"
+"Run 30 Nov 2026 · n = " & FORMAT ( COUNTROWS ( Council_Spending_final ), "#,0" ) & " accepted rows · Recorded excl. Cancelled · Pending = unpaid"
 ```

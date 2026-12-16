@@ -36,7 +36,7 @@
 
 ## 3. A small number of very large rows drive the totals and the quarterly swings
 
-- **1,153 recorded rows of £100k or more (**2.9%** of the 39,834 recorded rows) hold 64.2% of recorded spend.** The median row is only **£2.8k**.
+- **1,153 recorded rows of £100k or more (2.9% of the 39,834 recorded rows) hold 64.2% of recorded spend.** The median row is only **£2.8k**.
 - Quarterly movements follow how many of these large rows land in a quarter: **Jan–Mar 2026 had 85** and spend was **£38.8M**; **Apr–Jun 2026 had 117** and spend was **£49.9M**.
 - These rows carry `high_value_flag = 1` (Python, SQL and View 2), so the dashboard can show spend with and without them.
 

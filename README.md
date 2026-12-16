@@ -106,7 +106,7 @@ Raw CSV (50,000 rows, unchanged)
 | SQL staging | 49,570 | £494,674,327.33 |
 | SQL final (`fact_spend`) | 49,570 | £494,674,327.33 |
 | SQL views (variance, monthly, supplier, procurement, funding) | – | £494,674,327.33 each |
-| Power BI – FY 2025/26 card vs SQL FY 2025/26 | 14,522 | £175.3M = £175,304,037.51 ([screenshot](documentation/evidence/powerbi_fy2025_26_overview.png)) |
+| Power BI – FY 2025/26 card vs SQL FY 2025/26 | 14,522 recorded rows | £175.3M = £175,304,037.51 ([screenshot](documentation/evidence/powerbi_fy2025_26_overview.png)) |
 
 ## Headline findings (plain English)
 
@@ -126,7 +126,7 @@ Screenshots show **All years** (no Financial Year filter), so the cards match th
 
 **Reading notes:**
 - The monthly trend on the Overview page deliberately ignores the **Financial Year** slicer, so the full Jan 2024 – Sep 2026 trend stays visible; every other slicer filters it.
-- Titles that quote a figure (e.g. "2.9% of rows hold 64% of spend", "within normal variation") describe **all years**.
+- Fixed titles that quote a figure ("2.9% of rows hold 64% of spend", "Exceptions are similar across councils (67–85 rows each)") describe **all years**. Titles built from DAX measures (e.g. "Northbridge is furthest under budget", "Largest £ underspend: …") update with the slicers.
 - Hover over any KPI card to see the inclusion rule (Recorded and Pending definitions).
 
 ![Overview](powerbi/Page_1_Overview.png)
